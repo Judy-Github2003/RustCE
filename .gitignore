@@ -1,0 +1,12 @@
+/target/
+/dist/
+/node_modules/
+.idea/
+.vscode/
+*.log
+*.exe
+*.dll
+*.pdb
+.env
+.DS_Store
+Thumbs.db

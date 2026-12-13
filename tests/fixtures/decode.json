@@ -1,0 +1,10 @@
+{
+  "hex": "59 1b 00 00 a2 fe ff ff 03 00 01 00 00 00 a0 3f",
+  "endian": "little",
+  "fields": [
+    {"name":"id","type":"u32","offset":0},
+    {"name":"delta","type":"i32","offset":4},
+    {"name":"quantity","type":"u16","offset":8},
+    {"name":"ratio","type":"f32","offset":12}
+  ]
+}

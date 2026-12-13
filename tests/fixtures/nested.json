@@ -1,0 +1,12 @@
+{
+  "hex": "52 43 59 1b 00 00 03 00 81",
+  "endian": "little",
+  "fields": [
+    {"name":"magic","offset":0,"type":"utf8","length":2},
+    {"name":"order","offset":2,"type":"struct","fields":[
+      {"name":"id","offset":0,"type":"u32"},
+      {"name":"qty","offset":4,"type":"u16","priority":3},
+      {"name":"flags","offset":6,"type":"binary","length":1,"priority":1}
+    ]}
+  ]
+}

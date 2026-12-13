@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "rustce": {
+      "command": "rustce",
+      "args": ["mcp"]
+    }
+  }
+}

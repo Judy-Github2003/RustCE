@@ -1,0 +1,9 @@
+{
+  "requiredSources": ["form","service","reader"],
+  "events": [
+    {"run":"example","op":"one","source":"service","step":2,"kind":"accepted"},
+    {"run":"example","op":"one","source":"form","step":1,"kind":"requested","data":{"quantity":5}},
+    {"run":"example","op":"one","source":"reader","step":3,"kind":"observed","data":{"quantity":5}},
+    {"run":"example","op":"two","source":"form","step":1,"kind":"requested","data":{"quantity":8}}
+  ]
+}

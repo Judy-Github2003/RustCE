@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RustCE</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="scanIcon" viewBox="0 0 24 24"><path d="M3 5h18M5 12h14M8 19h8"/><circle cx="7" cy="5" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="19" r="2"/></symbol>
+<symbol id="compareIcon" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M16.5 14h2"/></symbol>
+<symbol id="decodeIcon" viewBox="0 0 24 24"><path d="M8 4H6a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h2m8-16h2a2 2 0 0 1 2 2v4l2 2-2 2v4a2 2 0 0 1-2 2h-2M9 12h6"/></symbol>
+<symbol id="importIcon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="exportIcon" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="helpIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 2.5v.2"/></symbol>
+<symbol id="gridIcon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18m-12 0v10m6-10v10"/></symbol>
+<symbol id="backIcon" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+<symbol id="nextIcon" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+<symbol id="shieldIcon" viewBox="0 0 24 24"><path d="m12 2 8 3v7c0 4-4 8-8 10-4-2-8-6-8-10V5zM8 12l3 3 5-6"/></symbol>
+<symbol id="undoIcon" viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2"/></symbol>
+<symbol id="redoIcon" viewBox="0 0 24 24"><path d="m15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6v2"/></symbol>
+<symbol id="inspectIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol>
+<symbol id="starIcon" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1z"/></symbol>
+</svg>
+<aside>
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#191a1d"/><path fill="white" d="M8 9h14l6 6-6 6h-2l8 7h-7l-8-8v8H8V15h5v2h7l2-2-2-2H8z"/></svg>RustCE</div>
+<small data-en="Workspace">工作区</small>
+<nav>
+<button data-page="scan" class="active"><svg><use href="#scanIcon"/></svg><span data-en="Filter values">数值筛选</span></button>
+<button data-page="diff"><svg><use href="#compareIcon"/></svg><span data-en="Byte comparison">字节对比</span></button>
+<button data-page="inspect"><svg><use href="#inspectIcon"/></svg><span data-en="Byte inspector">字节检查器</span></button>
+<button data-page="decode"><svg><use href="#decodeIcon"/></svg><span data-en="Decode fields">字段解码</span></button>
+</nav>
+<div class="foot">
+<button id="help"><svg><use href="#helpIcon"/></svg><span data-en="Quick guide">使用说明</span></button>
+<div class="local"><svg><use href="#shieldIcon"/></svg><span data-en="Local only">仅在本机处理</span></div>
+</div>
+</aside>
+<main>
+<header><div><h1 id="title"></h1><p id="subtitle"></p></div>
+<div class="actions">
+<button id="clear" hidden data-en="Clear">清空</button>
+<button id="import" hidden><svg><use href="#importIcon"/></svg><span data-en="Import">导入</span></button>
+<button id="export" hidden><svg><use href="#exportIcon"/></svg><span data-en="Export">导出</span></button>
+<button id="language" data-en="中文">EN</button>
+</div></header>
+<p id="error" role="alert" hidden></p>
+<section id="scan">
+<div id="scanStart" class="card">
+<div class="row"><h2 data-en="Numeric data">数值数据</h2>
+<button id="pickData"><svg><use href="#importIcon"/></svg><span data-en="Open file">打开文件</span></button></div>
+<label id="dropArea" for="pasteData">
+<textarea id="pasteData" spellcheck="false" aria-label="CSV, TSV, JSON"></textarea>
+<span id="dropHint"><svg><use href="#gridIcon"/></svg><strong data-en="Drop a file or paste a table here">拖入文件，或在此粘贴表格</strong>
+<span>CSV · TSV · TXT · JSON</span></span></label>
+<div class="row"><p data-en="One row per reading, in the same column order. Omit headers.">每行是一次读数，保持列的顺序一致，不带表头。</p>
+<button class="primary" id="readData" disabled data-en="Start filtering">开始筛选</button></div>
+</div>
+<div id="scanBody" hidden>
+<div class="source"><svg><use href="#gridIcon"/></svg><strong id="source"></strong><span id="dimensions"></span>
+<div class="pages history">
+<button id="undo" disabled><svg><use href="#undoIcon"/></svg><span data-en="Undo">撤销</span></button>
+<button id="redo" disabled><svg><use href="#redoIcon"/></svg><span data-en="Redo">重做</span></button></div>
+<button class="text" id="edit" data-en="Edit data">编辑数据</button>
+<button id="append" class="primary" data-en="+ Add frame">＋ 追加一帧</button></div>
+<div class="analysis card">
+<div class="plot"><div class="row"><h2 data-en="Remaining matches">候选数量</h2>
+<div class="pages"><button id="frameEdit" class="text" data-en="Edit frame">编辑当前帧</button><button id="prev" aria-label="Previous"><svg><use href="#backIcon"/></svg></button><button id="next" aria-label="Next"><svg><use href="#nextIcon"/></svg></button></div></div>
+<div id="bars"></div></div>
+<form id="ruleForm">
+<div class="row"><h2 data-en="Filter rule">筛选条件</h2><span class="pill" id="step"></span></div>
+<select id="op" aria-label="Comparison"></select>
+<label id="referenceBox" hidden><span data-en="Compare to">比较基准</span><select id="reference"></select></label>
+<div class="numbers"><input id="value" type="number" step="any" aria-label="Value"><input id="high" type="number" step="any" aria-label="Upper bound"></div>
+<p id="hint"></p><button class="primary" id="apply" data-en="Apply rule">应用条件</button>
+</form></div>
+<div class="card results"><div class="row"><h2><span data-en="Matches">保留结果</span> <b id="total"></b></h2>
+<div class="actions"><button id="watchLink" class="text" hidden></button><span id="summary"></span></div></div>
+<div class="overflow"><table><thead><tr><th data-en="Index">位置</th><th data-en="Label">名称</th><th data-en="Initial">初始值</th><th data-en="Previous">前次值</th><th data-en="Current">当前值</th><th data-en="Δ vs prior">较前次</th><th data-en="History">变化趋势</th><th data-en="Watch">观察</th></tr></thead><tbody id="matches"></tbody></table></div>
+<p id="empty" hidden></p><div id="paging" class="pages" hidden><button id="pagePrev" aria-label="Previous page"><svg><use href="#backIcon"/></svg></button><span id="pageInfo"></span><button id="pageNext" aria-label="Next page"><svg><use href="#nextIcon"/></svg></button></div></div>
+<div id="watchPanel" class="card results" hidden>
+<div class="row"><h2 data-en="Watch list">星标观察</h2><p data-en="Values and changes per frame, including eliminated columns.">逐帧显示数值和变化量，已排除的列仍可观察。</p></div>
+<div class="overflow"><table id="watchTable"></table></div>
+</div>
+</div>
+</section>
+<section id="inspect" hidden></section>
+<section id="diff" hidden>
+<form class="card pad" id="diffForm">
+<div class="twocol">
+<div><div class="row"><label for="before" data-en="Before · hex">原始字节 · 十六进制</label><button type="button" class="text" data-load="before" data-en="Open file">打开文件</button></div>
+<textarea id="before" spellcheck="false"></textarea><p id="beforeName"></p></div>
+<div><div class="row"><label for="after" data-en="After · hex">更新后 · 十六进制</label><button type="button" class="text" data-load="after" data-en="Open file">打开文件</button></div>
+<textarea id="after" spellcheck="false"></textarea><p id="afterName"></p></div></div>
+<div class="row"><p data-en="Compares equal offsets without realigning insertions. Files up to 1 MiB each.">按相同偏移逐字节比较，插入后不自动对齐。每个文件最多 1 MiB。</p><button class="primary" id="compareNow" disabled data-en="Compare">对比字节</button></div></form>
+<div class="card pad" id="diffResult" hidden><div class="row"><h2 id="diffTitle"></h2>
+<div class="pages" id="rangeNav" hidden><button id="rangePrev" aria-label="Previous difference"><svg><use href="#backIcon"/></svg></button><span id="rangeCount"></span><button id="rangeNext" aria-label="Next difference"><svg><use href="#nextIcon"/></svg></button></div></div>
+<div id="ranges"></div>
+<form id="go" class="row" hidden><label for="offset" data-en="Byte offset">字节偏移</label><input id="offset" required ><button data-en="Go">跳转</button><p id="windowRange"></p></form>
+<div id="bytes"></div><p id="hashes"></p></div>
+</section>
+<section id="decode" hidden>
+<form class="card pad" id="decodeForm">
+<div class="row"><h2 data-en="Hex input">十六进制数据</h2><button type="button" class="text" data-load="hex" data-en="Open file · ≤1 MiB">打开文件 · ≤1 MiB</button><select id="endian" aria-label="Endian"><option value="little" data-en="Little endian">小端序</option><option value="big" data-en="Big endian">大端序</option></select></div>
+<p id="hexName"></p>
+<textarea spellcheck="false" id="hex" required></textarea>
+<div class="row"><h2 data-en="Field layout">字段布局</h2>
+<div class="actions">
+<button id="layoutSwitch" type="button" data-en="Edit JSON">编辑 JSON</button></div></div>
+<div id="plainLayout">
+<div class="fieldLabels"><span data-en="Name">名称</span><span data-en="Offset">起始位置</span><span data-en="Type">类型</span><span data-en="Bytes">字节长度</span><span data-en="Priority">优先级</span></div>
+<div id="fields"></div></div>
+<div id="jsonLayout" hidden>
+<p data-en="Edit the fields array. A struct child offset is relative to its parent.">编辑 fields 数组，结构内子字段的偏移量相对父节点计算。</p>
+<textarea id="layout" aria-label="Fields JSON" spellcheck="false" disabled></textarea></div>
+<div class="row"><button id="add" type="button" data-en="+ Add field">＋ 添加字段</button><p data-en="Priority 0–255, highest first.">优先级 0–255，数值越大越靠前。</p>
+<button class="primary" id="decodeNow" disabled data-en="Decode">解码字段</button></div></form>
+<div class="card pad" id="decodeResult" hidden><div class="row"><h2 data-en="Decoded values">解码结果</h2><p data-en="Select a field to inspect its bytes.">点击字段，在检查器中定位原始字节。</p></div><div id="values"></div></div>
+</section>
+</main>
+<input type="file" id="dataFile" accept=".json,.csv,.tsv,.txt" hidden>
+<input type="file" id="file" accept=".json,.csv,.tsv,.txt" hidden>
+<input type="file" id="beforeFile" hidden><input type="file" id="afterFile" hidden><input type="file" id="hexFile" hidden>
+<dialog id="confirmClear">
+<h2 data-en="Clear the current tool?">清空当前工具的数据？</h2>
+<p data-en="Unsaved input, results and undo history will be discarded. Original files stay unchanged.">未导出的输入、结果和撤销记录将被清除。原文件不受影响。</p>
+<div class="actions"><button id="cancelClear" data-en="Cancel">取消</button><button class="primary" id="doClear" data-en="Clear data">清空数据</button></div>
+</dialog>
+<dialog id="frameDialog">
+<form id="frameForm">
+<div class="row"><h2 id="frameTitle"></h2><button type="button" id="cancelFrame" aria-label="Close">×</button></div>
+<p id="frameTip"></p><textarea id="frameNumbers" spellcheck="false" aria-label="Frame values" required></textarea>
+<p id="frameError" role="alert"></p>
+<div class="row"><p id="frameCount"></p><button class="primary" id="saveFrame"></button></div>
+</form>
+</dialog>
+<dialog id="modal"><div class="row"><h2 id="modalTitle"></h2><button id="close" aria-label="Close">×</button></div>
+<div id="guide"></div>
+<div id="editor"><p id="instructions"></p><textarea id="document" aria-label="JSON or CSV" spellcheck="false"></textarea>
+<p id="modalError" role="alert"></p><div class="actions"><button id="open"></button><button id="accept" class="primary"></button></div></div>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "frames": [
+    [100, 90, 60, 80],
+    [80, 70, 100, 60],
+    [80, 72, 100, 60],
+    [100, 90, 60, 65]
+  ],
+  "labels": ["North", "East", "South", "West"],
+  "rules": [
+    {"op": "decreased_by", "value": 20},
+    {"op": "unchanged"},
+    {"op": "same_as_first"}
+  ]
+}
